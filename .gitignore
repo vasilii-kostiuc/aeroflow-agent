@@ -4,3 +4,4 @@ var/
 *.user
 # Connection settings of an installed agent, with its password and token.
 appsettings.Production.json
+out/

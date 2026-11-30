@@ -5,7 +5,26 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>dotnet-AeroFlow.Agent-c7b6724a-fadc-4fc3-b557-4e0eb289e98c</UserSecretsId>
+    <!-- The agent formats nothing for people; without this .NET on Linux refuses
+         to start where libicu is not installed. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
+
+  <!-- Release build for the machine next to the speakers: dotnet publish -r <rid>
+       gives one executable that runs without .NET installed. Without a RID
+       (dotnet run, dotnet test, the Docker image) nothing changes. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Development settings are for dotnet run only, not for an installed agent. -->
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.9" />

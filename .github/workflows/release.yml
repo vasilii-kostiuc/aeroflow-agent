@@ -1,0 +1,85 @@
+# Release of the agent for the machine next to the speakers: self-contained
+# single-file archives for each platform, nothing to install but the archive.
+# A v* tag publishes them as a GitHub Release; a manual run from a branch only
+# builds them as workflow artifacts (version 0.0.0-dev.<sha>).
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # The binary goes to a machine where a failure is expensive to investigate:
+  # no release without green tests.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        rid: [win-x64, linux-x64, linux-arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=0.0.0-dev.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish
+        run: >
+          dotnet publish src/AeroFlow.Agent -c Release -r ${{ matrix.rid }}
+          -p:Version=${{ steps.version.outputs.value }} -o out/${{ matrix.rid }}
+      # Files at the archive root, without a ./ entry: unpacking over an installed
+      # agent replaces the binary and appsettings.json, keeps
+      # appsettings.Production.json and leaves the folder's own permissions alone.
+      # tar.gz on Linux keeps the executable bit; owner root, not the runner's uid.
+      - name: Archive
+        env:
+          RID: ${{ matrix.rid }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          name="aeroflow-agent-$VERSION-$RID"
+          cd "out/$RID"
+          if [[ "$RID" == win-* ]]; then
+            zip -q "$GITHUB_WORKSPACE/$name.zip" *
+          else
+            tar -czf "$GITHUB_WORKSPACE/$name.tar.gz" --owner=0 --group=0 --numeric-owner *
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.rid }}
+          path: aeroflow-agent-*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" aeroflow-agent-*
+          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
