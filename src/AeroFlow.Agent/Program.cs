@@ -4,7 +4,13 @@ using AeroFlow.Agent.Audio;
 using AeroFlow.Agent.Dedupe;
 using Microsoft.Extensions.Options;
 
-var builder = Host.CreateApplicationBuilder(args);
+var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+{
+    Args = args,
+    // appsettings*.json are read from the agent's own folder, not from the
+    // directory it happens to be started from.
+    ContentRootPath = AppContext.BaseDirectory,
+});
 
 // AGENT_Agent__Simulate=true style overrides on top of appsettings.json.
 builder.Configuration.AddEnvironmentVariables("AGENT_");
