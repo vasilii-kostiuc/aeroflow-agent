@@ -68,7 +68,14 @@ dotnet run --project src/AeroFlow.Agent
    серверу») и задать в нём абсолютный `CacheDir`.
 3. Поставить плеер: на Linux — пакет `ffmpeg`; на Windows — сборку ffmpeg в
    `PATH` или полный путь к `ffplay.exe` в `PlayerCommand`. В архив он не входит.
-4. Запустить `AeroFlow.Agent.exe` или `./AeroFlow.Agent`, из любого каталога.
+4. Проверить установку: `AeroFlow.Agent check` (на Windows
+   `AeroFlow.Agent.exe check`). Команда проверяет конфиг, `ca.crt`, брокер
+   (TLS, логин, права), токен к core, кэш и плеер и печатает `[ OK ]`,
+   `[FAIL]` или `[SKIP]` с подсказкой; код выхода 0 — ошибок нет. Она только
+   читает, поэтому её можно запускать и рядом с работающим агентом.
+   `check --sound` дополнительно проигрывает короткий тестовый сигнал: он
+   проверяет аудиовыход, и в зале его будет слышно.
+5. Запустить `AeroFlow.Agent.exe` или `./AeroFlow.Agent`, из любого каталога.
 
 На Linux агенту нужны `libssl` и `ca-certificates`: без них не работают `amqps`
 и `https`. На обычных дистрибутивах и в Raspberry Pi OS они уже стоят. Windows
