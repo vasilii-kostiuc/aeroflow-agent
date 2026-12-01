@@ -45,7 +45,7 @@ public sealed class DiskAudioCache : IAudioCache
         try
         {
             response = await _httpClient.GetAsync(
-                $"internal/v1/audio-assets/{audioAssetId}/file",
+                CoreDownload.FilePath(audioAssetId),
                 HttpCompletionOption.ResponseHeadersRead,
                 cancellationToken);
         }
