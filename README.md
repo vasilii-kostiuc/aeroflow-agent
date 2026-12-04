@@ -39,7 +39,7 @@ dotnet run --project src/AeroFlow.Agent
 | `CoreBaseUrl` | базовый URL core для скачивания аудио | `http://localhost:8080/` |
 | `CoreToken` | токен агента для скачивания (`AGENT_TOKEN` core), заголовок `Authorization: Bearer` | пусто; в `appsettings.Development.json` — `dev-agent-token` |
 | `CacheDir` | локальный кэш файлов и маркеры дедупликации | `var/cache` |
-| `PlayerCommand` | команда плеера, `{file}` — путь к файлу | `ffplay -nodisp -autoexit -loglevel error {file}` |
+| `PlayerCommand` | команда плеера, `{file}` — путь к файлу; часть с пробелами — в кавычках `"…"` или `'…'` | `ffplay -nodisp -autoexit -loglevel error {file}` |
 | `MaxCommandAgeSeconds` | команды старше порога не играются, а фейлятся как `stale command` (защита от бэклога durable-очереди, пока агент был выключен) | `300` |
 | `Simulate` | режим без звука: лог + пауза (docker/CI) | `false` |
 
@@ -68,6 +68,11 @@ dotnet run --project src/AeroFlow.Agent
    серверу») и задать в нём абсолютный `CacheDir`.
 3. Поставить плеер: на Linux — пакет `ffmpeg`; на Windows — сборку ffmpeg в
    `PATH` или полный путь к `ffplay.exe` в `PlayerCommand`. В архив он не входит.
+   Путь с пробелами берут в кавычки; в JSON это выглядит так:
+
+   ```json
+   "PlayerCommand": "'C:\\Program Files\\ffmpeg\\bin\\ffplay.exe' -nodisp -autoexit -loglevel error {file}"
+   ```
 4. Проверить установку: `AeroFlow.Agent check` (на Windows
    `AeroFlow.Agent.exe check`). Команда проверяет конфиг, `ca.crt`, брокер
    (TLS, логин, права), токен к core, кэш и плеер и печатает `[ OK ]`,
