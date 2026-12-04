@@ -20,7 +20,11 @@ public sealed class ProcessPlayerRunner : IPlayerProcessRunner
 
     public async Task<int> PlayAsync(string filePath, CancellationToken cancellationToken)
     {
-        var parts = _commandTemplate.Replace("{file}", filePath).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var parts = PlayerCommandLine.ForFile(_commandTemplate, filePath);
+        if (parts.Count == 0)
+        {
+            throw new InvalidOperationException("PlayerCommand is empty.");
+        }
 
         var startInfo = new ProcessStartInfo(parts[0])
         {

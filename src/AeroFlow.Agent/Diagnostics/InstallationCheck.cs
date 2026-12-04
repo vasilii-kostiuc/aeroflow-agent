@@ -281,7 +281,7 @@ public sealed class InstallationCheck
             return CheckResult.Skipped(Player, "режим Simulate: звук не воспроизводится");
         }
 
-        var executable = _options.PlayerCommand.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        var executable = PlayerCommandLine.Split(_options.PlayerCommand).FirstOrDefault();
         if (executable is null)
         {
             return CheckResult.Failed(Player, "PlayerCommand пуст", "По умолчанию: ffplay -nodisp -autoexit -loglevel error {file}");
@@ -292,7 +292,7 @@ public sealed class InstallationCheck
         return resolved is not null
             ? CheckResult.Passed(Player, resolved)
             : CheckResult.Failed(Player, $"{executable} не найден",
-                "На Linux поставьте пакет ffmpeg; на Windows положите сборку ffmpeg в PATH или укажите полный путь к ffplay.exe в PlayerCommand.");
+                "На Linux поставьте пакет ffmpeg; на Windows положите сборку ffmpeg в PATH или укажите полный путь к ffplay.exe в PlayerCommand (путь с пробелами — в кавычках).");
     }
 
     /// <summary>

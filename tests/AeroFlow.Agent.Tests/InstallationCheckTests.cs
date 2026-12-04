@@ -171,6 +171,20 @@ public sealed class InstallationCheckTests : IDisposable
         Assert.Equal(CheckStatus.Failed, Check(options => options.PlayerCommand = "no-such-player-aeroflow {file}").CheckPlayer().Status);
 
     [Fact]
+    public void QuotedPlayerPathWithSpacesIsFound()
+    {
+        var folder = Path.Combine(_dir, "Program Files");
+        Directory.CreateDirectory(folder);
+        var player = Path.Combine(folder, "fakeplayer");
+        File.WriteAllText(player, "");
+
+        var result = Check(options => options.PlayerCommand = $"\"{player}\" -nodisp {{file}}").CheckPlayer();
+
+        Assert.Equal(CheckStatus.Passed, result.Status);
+        Assert.Equal(player, result.Detail);
+    }
+
+    [Fact]
     public void PlayerIsSkippedInSimulateMode() =>
         Assert.Equal(CheckStatus.Skipped, Check(options => options.Simulate = true).CheckPlayer().Status);
 
