@@ -46,4 +46,10 @@ public sealed class AgentOptions
 
     /// <summary>Simulated duration of one audio item, milliseconds.</summary>
     public int SimulatedItemMs { get; set; } = 300;
+
+    /// <summary>
+    /// Port of the status page on http://127.0.0.1 (task 042), reachable only from
+    /// this machine; 0 turns the page off.
+    /// </summary>
+    public int StatusPort { get; set; } = 5880;
 }

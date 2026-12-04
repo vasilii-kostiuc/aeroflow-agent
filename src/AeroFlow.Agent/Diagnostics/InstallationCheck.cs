@@ -7,7 +7,6 @@ using System.Security.Cryptography.X509Certificates;
 using AeroFlow.Agent.Audio;
 using AeroFlow.Agent.Messaging;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Exceptions;
@@ -75,15 +74,10 @@ public sealed class InstallationCheck
 
     public CheckResult CheckConfiguration()
     {
-        var files = (_configuration as IConfigurationRoot)?.Providers
-            .OfType<FileConfigurationProvider>()
-            .Select(provider => provider.Source.FileProvider?.GetFileInfo(provider.Source.Path ?? ""))
-            .Where(file => file is { Exists: true })
-            .Select(file => file!.PhysicalPath ?? file.Name)
-            .ToList() ?? [];
+        var files = AgentSettings.ConfigurationFiles(_configuration);
 
         var detail = $"окружение {_environment.EnvironmentName}; файлы: {(files.Count > 0 ? string.Join(", ", files) : "нет")}; "
-            + $"брокер {DescribeBroker()}; core {_options.CoreBaseUrl}";
+            + $"брокер {AgentSettings.BrokerAddress(_options.AmqpUri)}; core {_options.CoreBaseUrl}";
         if (_options.Simulate)
         {
             detail += "; режим Simulate";
@@ -147,7 +141,7 @@ public sealed class InstallationCheck
         }
 
         BrokerTls.Configure(factory, _options.BrokerCaCertPath);
-        var target = DescribeBroker();
+        var target = AgentSettings.BrokerAddress(_options.AmqpUri);
         try
         {
             await using var connection = await factory.CreateConnectionAsync(cancellationToken);
@@ -345,19 +339,5 @@ public sealed class InstallationCheck
         using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
 
         return response.StatusCode;
-    }
-
-    /// <summary>The broker address without the password.</summary>
-    private string DescribeBroker()
-    {
-        if (!Uri.TryCreate(_options.AmqpUri, UriKind.Absolute, out var uri))
-        {
-            return "(AmqpUri не разобран)";
-        }
-
-        var user = uri.UserInfo.Split(':')[0];
-        var port = uri.IsDefaultPort || uri.Port < 0 ? (uri.Scheme == "amqps" ? 5671 : 5672) : uri.Port;
-
-        return $"{uri.Scheme}://{(user.Length > 0 ? user + "@" : "")}{uri.Host}:{port}";
     }
 }

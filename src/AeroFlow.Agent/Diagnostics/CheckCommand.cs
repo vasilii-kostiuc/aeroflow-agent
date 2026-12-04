@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text;
 
 namespace AeroFlow.Agent.Diagnostics;
@@ -14,8 +13,7 @@ public static class CheckCommand
 
     public static async Task<int> RunAsync(InstallationCheck check, bool withSound, TextWriter output)
     {
-        var version = typeof(CheckCommand).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        output.WriteLine($"AeroFlow Agent {version}: проверка установки");
+        output.WriteLine($"AeroFlow Agent {AgentSettings.Version}: проверка установки");
         output.WriteLine();
 
         var results = await check.RunAsync(withSound, CancellationToken.None);

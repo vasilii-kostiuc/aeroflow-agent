@@ -3,7 +3,8 @@ WORKDIR /src
 COPY . .
 RUN dotnet publish src/AeroFlow.Agent -c Release -o /app
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0
+# aspnet, not runtime: the agent hosts its status page with Kestrel (task 042).
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
 # ffplay for real playback when the container has an audio device; the default
