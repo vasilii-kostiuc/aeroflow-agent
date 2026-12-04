@@ -10,13 +10,18 @@ namespace AeroFlow.Agent.Contracts;
 /// </summary>
 public sealed record AgentEvent(string Event, string MessageId, string JobId, string? Reason)
 {
-    public static AgentEvent Started(string jobId) => new("audio.playback_started", NewId(), jobId, null);
+    public const string StartedEvent = "audio.playback_started";
+    public const string CompletedEvent = "audio.playback_completed";
+    public const string FailedEvent = "audio.playback_failed";
+    public const string InterruptedEvent = "audio.playback_interrupted";
 
-    public static AgentEvent Completed(string jobId) => new("audio.playback_completed", NewId(), jobId, null);
+    public static AgentEvent Started(string jobId) => new(StartedEvent, NewId(), jobId, null);
 
-    public static AgentEvent Failed(string jobId, string reason) => new("audio.playback_failed", NewId(), jobId, reason);
+    public static AgentEvent Completed(string jobId) => new(CompletedEvent, NewId(), jobId, null);
 
-    public static AgentEvent Interrupted(string jobId) => new("audio.playback_interrupted", NewId(), jobId, null);
+    public static AgentEvent Failed(string jobId, string reason) => new(FailedEvent, NewId(), jobId, reason);
+
+    public static AgentEvent Interrupted(string jobId) => new(InterruptedEvent, NewId(), jobId, null);
 
     public string ToJson()
     {
